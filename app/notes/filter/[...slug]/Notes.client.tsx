@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
@@ -7,8 +8,6 @@ import { Toaster } from "react-hot-toast";
 import { fetchNotes } from "../../../../lib/server-actions";
 import SearchBox from "../../../../components/SearchBox/SearchBox";
 import NoteList from "../../../../components/NoteList/NoteList";
-import Modal from "../../../../components/Modal/Modal";
-import NoteForm from "../../../../components/NoteForm/NoteForm";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Loader from "../../../../components/Loader/Loader";
 import ErrorMessage from "../../../../components/ErrorMessage/ErrorMessage";
@@ -21,7 +20,6 @@ interface NotesClientProps {
 export default function NotesClient({ initialTag }: NotesClientProps) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const debouncedSetSearch = useDebouncedCallback((value: string) => {
     setSearch(value);
@@ -43,22 +41,18 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
     setPage(selectedPage);
   };
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
   return (
     <div className={css.app}>
       <Toaster />
       <header className={css.toolbar}>
         <SearchBox value={search} onChange={handleSearchChange} />
-        <button className={css.button} onClick={handleOpenModal} type="button">
+        <Link
+          className={css.button}
+          href="/notes/action/create"
+          prefetch={false}
+        >
           Create note +
-        </button>
+        </Link>
       </header>
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
@@ -70,11 +64,6 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
         />
       )}
       {data && data.notes.length > 0 && <NoteList notes={data.notes} />}
-      {isModalOpen && (
-        <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
-          <NoteForm onCancel={handleCloseModal} />
-        </Modal>
-      )}
     </div>
   );
 }
